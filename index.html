@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snake Mobile & PC</title>
+
+<style>
+body{
+margin:0;
+background:#111;
+color:white;
+font-family:Arial;
+text-align:center;
+}
+
+h2{
+margin:10px;
+}
+
+canvas{
+background:black;
+border:3px solid lime;
+max-width:95vw;
+}
+
+.controls{
+margin-top:10px;
+}
+
+button{
+width:70px;
+height:70px;
+font-size:30px;
+margin:5px;
+border:none;
+border-radius:15px;
+background:#2ecc71;
+color:white;
+}
+
+.row{
+display:flex;
+justify-content:center;
+}
+</style>
+</head>
+<body>
+
+<h2>🐍 النقاط: <span id="score">0</span></h2>
+
+<canvas id="game" width="600" height="600"></canvas>
+
+<div class="controls">
+<div>
+<button onclick="up()">⬆️</button>
+</div>
+
+<div class="row">
+<button onclick="left()">⬅️</button>
+<button onclick="down()">⬇️</button>
+<button onclick="right()">➡️</button>
+</div>
+</div>
+
+<script>
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+const box=30;
+
+let snake=[{x:300,y:300}];
+
+let food={
+x:Math.floor(Math.random()*20)*box,
+y:Math.floor(Math.random()*20)*box
+};
+
+let score=0;
+
+let dx=box;
+let dy=0;
+
+function up(){
+if(dy===0){
+dx=0;
+dy=-box;
+}
+}
+
+function down(){
+if(dy===0){
+dx=0;
+dy=box;
+}
+}
+
+function left(){
+if(dx===0){
+dx=-box;
+dy=0;
+}
+}
+
+function right(){
+if(dx===0){
+dx=box;
+dy=0;
+}
+}
+
+document.addEventListener("keydown",(e)=>{
+
+if(e.key==="ArrowUp") up();
+if(e.key==="ArrowDown") down();
+if(e.key==="ArrowLeft") left();
+if(e.key==="ArrowRight") right();
+
+});
+
+function draw(){
+
+ctx.clearRect(0,0,600,600);
+
+ctx.font="28px Arial";
+ctx.fillText("🍎",food.x,food.y+25);
+
+for(let i=0;i<snake.length;i++){
+
+if(i===0){
+
+ctx.font="28px Arial";
+ctx.fillText("🐍",snake[i].x,snake[i].y+25);
+
+}else{
+
+ctx.fillStyle="lime";
+ctx.fillRect(
+snake[i].x+4,
+snake[i].y+4,
+22,
+22
+);
+
+}
+}
+
+let headX=snake[0].x+dx;
+let headY=snake[0].y+dy;
+
+if(headX===food.x && headY===food.y){
+
+score++;
+
+document.getElementById("score").innerText=score;
+
+food={
+x:Math.floor(Math.random()*20)*box,
+y:Math.floor(Math.random()*20)*box
+};
+
+}else{
+snake.pop();
+}
+
+if(
+headX<0||
+headY<0||
+headX>=600||
+headY>=600
+){
+alert("انتهت اللعبة - نقاطك: "+score);
+location.reload();
+}
+
+for(let i=1;i<snake.length;i++){
+if(
+headX===snake[i].x &&
+headY===snake[i].y
+){
+alert("انتهت اللعبة - نقاطك: "+score);
+location.reload();
+}
+}
+
+snake.unshift({
+x:headX,
+y:headY
+});
+
+}
+
+setInterval(draw,120);
+
+</script>
+
+</body>
+</html>
